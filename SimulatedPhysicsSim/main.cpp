@@ -4,7 +4,6 @@
 #include "Simulatedsphere.hpp"
 #include "PhysicsEngine.hpp"
 
-void DrawSimulationMenu(float gravityY, float drag, float bounciness, bool paused, int sphereCount);
 
 // Forward declarations for menu helper and physics engine collision resolver
 void DrawSimulationMenu(float gravityY, float drag, float bounciness, bool paused, int sphereCount);
