@@ -1,3 +1,4 @@
+// Contributor: Taylor P. - Text field processing utility
 #include <cstring>
 #include <raylib-cpp.hpp>
 
@@ -6,7 +7,7 @@ void ProcessUserTextEntry(int activeInputArea, int targetInputArea, char* target
         int pressedKey = GetCharPressed();
         while (pressedKey > 0) {
             size_t currentLength = strlen(targetStringBuffer);
-            if ((pressedKey >= '0' && pressedKey <= '9' || pressedKey == '.' || pressedKey == '-') && currentLength < maximumLength) {
+            if (((pressedKey >= '0' && pressedKey <= '9') || pressedKey == '.' || pressedKey == '-') && currentLength < maximumLength) {
                 targetStringBuffer[currentLength] = (char)pressedKey;
                 targetStringBuffer[currentLength + 1] = '\0';
             }

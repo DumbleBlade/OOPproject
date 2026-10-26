@@ -3,53 +3,52 @@
 #include <raylib-cpp.hpp>
 #include <iostream>
 
-class PhysicsEngine; // Forward declaration for friend class
+// Forward declaration for class priviliges
+class PhysicsEngine;
 
 class SimulatedSphere {
 private:
-    raylib::Vector2 currentPosition;
-    raylib::Vector2 currentVelocity;
-    raylib::Vector2 defaultAcceleration;
-    raylib::Vector2 activeAcceleration;
+    raylib::Vector2 pos;
+    raylib::Vector2 vel;
+    raylib::Vector2 default_accel;
+    raylib::Vector2 accel;
     
-    float sphereRadius;
-    float sphereMass;
-    float inverseMass; 
+    float radius;
+    float mass;
+    float inv_mass; 
     float bounciness;
     
-    raylib::Color sphereColor;
-    bool isBeingGrabbed;
-    bool isCurrentlySelected;
+    raylib::Color color;
+    bool grabbed;
+    bool selected;
 
-    // Friend class granting privileged access to private simulation state
+    // Grant access privileges to PhysicsEngine
     friend class PhysicsEngine;
 
 public:
-    // Constructors and Destructor
+    // Double constructors (Default & Parameterized)
     SimulatedSphere();
-    SimulatedSphere(raylib::Vector2 startingPosition, raylib::Vector2 startingVelocity, 
-                    raylib::Vector2 startingAcceleration, float radius, float mass, 
-                    float elasticity, raylib::Color color);
+    SimulatedSphere(raylib::Vector2 p, raylib::Vector2 v, raylib::Vector2 a, float r, float m, float e, raylib::Color c);
     SimulatedSphere(const SimulatedSphere& other);
     ~SimulatedSphere();
 
-    // Encapsulated Getters & Setters
-    void ApplyNewMass(float newMass);
-    void AddExternalForce(raylib::Vector2 appliedForce);
-    void UpdatePhysicsState(float deltaTime, raylib::Vector2 globalGravity, float atmosphericDrag);
-    void RenderSphere() const;
+    // Mutators & Core Physics
+    void setMass(float m);
+    void applyForce(raylib::Vector2 f);
+    void update(float dt, raylib::Vector2 gravity, float drag);
+    void draw() const;
 
-    // Getters for least-privilege read-only access
-    const raylib::Vector2& GetPosition() const;
-    const raylib::Vector2& GetVelocity() const;
-    float GetRadius() const;
-    float GetMass() const;
-    bool IsSelected() const;
-    bool IsGrabbed() const;
+    // Inline Accessors
+    const raylib::Vector2& getPos() const { return pos; }
+    const raylib::Vector2& getVel() const { return vel; }
+    float getRadius() const { return radius; }
+    float getMass() const { return mass; }
+    bool isSelected() const { return selected; }
+    bool isGrabbed() const { return grabbed; }
 
-    // Overloaded Operators
+    // Operator Overloads
     SimulatedSphere& operator+=(const raylib::Vector2& offset);
     bool operator==(const SimulatedSphere& other) const;
     
-    friend std::ostream& operator<<(std::ostream& os, const SimulatedSphere& sphere);
+    friend std::ostream& operator<<(std::ostream& os, const SimulatedSphere& s);
 };
