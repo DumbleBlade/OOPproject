@@ -1,5 +1,6 @@
 #include "SimulatedSphere.hpp"
 
+//constructors(user defined, parametrized)
 SimulatedSphere::SimulatedSphere()
     : currentPosition(0.0f, 0.0f), currentVelocity(0.0f, 0.0f), 
       defaultAcceleration(0.0f, 0.0f), activeAcceleration(0.0f, 0.0f),
@@ -17,6 +18,7 @@ SimulatedSphere::SimulatedSphere(raylib::Vector2 startingPosition, raylib::Vecto
     ApplyNewMass(mass);
 }
 
+//copy constructors
 SimulatedSphere::SimulatedSphere(const SimulatedSphere& other)
     : currentPosition(other.currentPosition), currentVelocity(other.currentVelocity),
       defaultAcceleration(other.defaultAcceleration), activeAcceleration(other.activeAcceleration),
@@ -25,5 +27,5 @@ SimulatedSphere::SimulatedSphere(const SimulatedSphere& other)
       isBeingGrabbed(other.isBeingGrabbed), isCurrentlySelected(other.isCurrentlySelected) {}
 
 SimulatedSphere::~SimulatedSphere() {
-    // Destructor implementation ensuring safe resource teardown if needed
+//destructors
 }
