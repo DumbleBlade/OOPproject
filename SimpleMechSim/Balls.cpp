@@ -22,7 +22,7 @@ void SimulatedSphere::UpdatePhysicsState(float deltaTime, raylib::Vector2 global
         return; 
     }
 
-    // Scale custom acceleration by 100 to match pixels/s^2 (same as gravity)
+    // scale custom acceleration by 100 to match pixels/s^2 (same as gravity)
     float totalAccelerationX = (activeAcceleration.x * 100.0f) + globalGravity.x;
     float totalAccelerationY = (activeAcceleration.y * 100.0f) + globalGravity.y;
 
