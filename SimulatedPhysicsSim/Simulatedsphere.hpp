@@ -1,53 +1,52 @@
 #pragma once
 
-#include <raylib-cpp.hpp>
+#include <raylib.h>
 #include <iostream>
 
-// Forward declaration for class priviliges
 class PhysicsEngine;
 
 class SimulatedSphere {
 private:
-    raylib::Vector2 pos;
-    raylib::Vector2 vel;
-    raylib::Vector2 default_accel;
-    raylib::Vector2 accel;
+    Vector2 pos;
+    Vector2 vel;
+    Vector2 default_accel;
+    Vector2 accel;
     
     float radius;
     float mass;
     float inv_mass; 
     float bounciness;
     
-    raylib::Color color;
+    Color color;
     bool grabbed;
     bool selected;
 
-    // Grant access privileges to PhysicsEngine
     friend class PhysicsEngine;
 
 public:
-    // Double constructors (Default & Parameterized)
     SimulatedSphere();
-    SimulatedSphere(raylib::Vector2 p, raylib::Vector2 v, raylib::Vector2 a, float r, float m, float e, raylib::Color c);
+    SimulatedSphere(Vector2 p, Vector2 v, Vector2 a, float r, float m, float e, Color c);
     SimulatedSphere(const SimulatedSphere& other);
     ~SimulatedSphere();
 
-    // Mutators & Core Physics
     void setMass(float m);
-    void applyForce(raylib::Vector2 f);
-    void update(float dt, raylib::Vector2 gravity, float drag);
+    void setRadius(float r);
+    void setBounciness(float e);
+    void setColor(Color c);
+    void applyForce(float fx, float fy);
+    
+    void update(float dt, Vector2 gravity, float drag, float screenWidth, float screenHeight);
     void draw() const;
 
-    // Inline Accessors
-    const raylib::Vector2& getPos() const { return pos; }
-    const raylib::Vector2& getVel() const { return vel; }
+    Vector2 getPos() const { return pos; }
+    Vector2 getVel() const { return vel; }
     float getRadius() const { return radius; }
     float getMass() const { return mass; }
+    float getBounciness() const { return bounciness; }
     bool isSelected() const { return selected; }
     bool isGrabbed() const { return grabbed; }
 
-    // Operator Overloads
-    SimulatedSphere& operator+=(const raylib::Vector2& offset);
+    SimulatedSphere& operator+=(const Vector2& offset);
     bool operator==(const SimulatedSphere& other) const;
     
     friend std::ostream& operator<<(std::ostream& os, const SimulatedSphere& s);

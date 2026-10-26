@@ -1,7 +1,6 @@
-// Contributor: Jordan - Operator overloads & Stream IO
-#include "SimulatedSphere.hpp"
+#include "Simulatedsphere.hpp"
 
-SimulatedSphere& SimulatedSphere::operator+=(const raylib::Vector2& offset) {
+SimulatedSphere& SimulatedSphere::operator+=(const Vector2& offset) {
     pos.x += offset.x;
     pos.y += offset.y;
     return *this;
@@ -12,6 +11,6 @@ bool SimulatedSphere::operator==(const SimulatedSphere& other) const {
 }
 
 std::ostream& operator<<(std::ostream& os, const SimulatedSphere& s) {
-    os << "Sphere(Pos: [" << s.pos.x << ", " << s.pos.y << "], Mass: " << s.mass << ", Radius: " << s.radius << ")";
+    os << "Sphere(pos: " << s.pos.x << ", " << s.pos.y << ", mass: " << s.mass << ")";
     return os;
 }
