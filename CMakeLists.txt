@@ -9,26 +9,77 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 include(FetchContent)
 
-find_package(raylib QUIET)
-if(NOT raylib_FOUND)
-    message(STATUS "raylib not found locally, fetching from GitHub...")
-    FetchContent_Declare(
-        raylib
-        GIT_REPOSITORY https://github.com/raysan5/raylib.git
-        GIT_TAG        5.5
-        GIT_SHALLOW    TRUE
+get_filename_component(RAYLIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../raylib" ABSOLUTE)
+
+add_executable(${PROJECT_NAME}
+    main.cpp
+    PhyEng.cpp
+    shapes.cpp
+    vec.cpp
+)
+
+target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+
+find_library(RAYLIB_STATIC_LIB
+    NAMES raylib libraylib.a
+    HINTS
+        "${RAYLIB_DIR}/src"
+        "${RAYLIB_DIR}/lib"
+        "${RAYLIB_DIR}/build/raylib"
+        /usr/local/lib
+    NO_DEFAULT_PATH
+)
+
+if(RAYLIB_STATIC_LIB)
+    message(STATUS "Using prebuilt raylib: ${RAYLIB_STATIC_LIB}")
+    target_include_directories(${PROJECT_NAME} PRIVATE
+        "${RAYLIB_DIR}/src"
+        "${RAYLIB_DIR}/include"
     )
+    target_link_libraries(${PROJECT_NAME} PRIVATE "${RAYLIB_STATIC_LIB}")
+elseif(EXISTS "${RAYLIB_DIR}/CMakeLists.txt")
+    message(STATUS "Building local raylib from source: ${RAYLIB_DIR}")
     set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
     set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
-    FetchContent_MakeAvailable(raylib)
+    add_subdirectory("${RAYLIB_DIR}" "${CMAKE_BINARY_DIR}/raylib")
+    target_include_directories(${PROJECT_NAME} PRIVATE "${RAYLIB_DIR}/src")
+    target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
+else()
+    find_package(raylib QUIET)
+    if(raylib_FOUND)
+        message(STATUS "Using system-installed raylib")
+        target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
+    else()
+        message(STATUS "raylib not found locally, fetching from GitHub...")
+        FetchContent_Declare(
+            raylib
+            GIT_REPOSITORY https://github.com/raysan5/raylib.git
+            GIT_TAG        5.5
+            GIT_SHALLOW    TRUE
+        )
+        set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+        set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
+        FetchContent_MakeAvailable(raylib)
+        target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
+    endif()
 endif()
 
-find_package(raylib_cpp QUIET)
-if(NOT raylib_cpp_FOUND)
+find_path(RAYLIB_CPP_INC
+    NAMES raylib-cpp.hpp
+    HINTS
+        "${RAYLIB_DIR}/src"
+        "${RAYLIB_DIR}/include"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../raylib-cpp/include"
+        /usr/local/include
+        /usr/include
+)
+
+if(RAYLIB_CPP_INC)
+    message(STATUS "Using local raylib-cpp: ${RAYLIB_CPP_INC}")
+    target_include_directories(${PROJECT_NAME} PRIVATE "${RAYLIB_CPP_INC}")
+else()
     message(STATUS "raylib-cpp not found locally, fetching from GitHub...")
     FetchContent_Declare(
         raylib_cpp
@@ -38,21 +89,8 @@ if(NOT raylib_cpp_FOUND)
     )
     set(BUILD_RAYLIB_CPP_EXAMPLES OFF CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(raylib_cpp)
+    target_link_libraries(${PROJECT_NAME} PRIVATE raylib_cpp)
 endif()
-
-add_executable(${PROJECT_NAME}
-    main.cpp
-    PhyEng.cpp
-    shapes.cpp
-    vec.cpp
-)
-
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    raylib
-    raylib_cpp
-)
 
 if(WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE winmm gdi32 opengl32)
